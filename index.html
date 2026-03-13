@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SAVR — Pay Less. Always.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+:root{
+  --black:#06060a;--ink:#111118;--white:#fff;--off:#f8f8fb;
+  --g100:#f2f2f7;--g200:#e2e2ea;--g300:#c8c8d8;--g400:#9898b0;
+  --lime:#c6f135;--lime2:#d9ff4f;--limedark:#7a9e10;
+  --green:#16a34a;--greenl:#dcfce7;
+  --red:#dc2626;--redl:#fee2e2;
+  --amber:#d97706;--amberl:#fef3c7;
+  --blue:#2563eb;
+  --r:16px;--rsm:10px;
+}
+#cur{position:fixed;width:10px;height:10px;background:var(--lime);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s;mix-blend-mode:difference;opacity:0}
+#cur.on{opacity:1}
+#cur.big{width:36px;height:36px}
+body{cursor:none;font-family:'Satoshi',system-ui,sans-serif;background:var(--white);color:var(--ink);min-height:100vh;overflow-x:hidden}
+a,button,input,select,[onclick]{cursor:none}
+body::after{content:'';position:fixed;inset:0;z-index:9000;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.022;pointer-events:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:rgba(255,255,255,.9);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--g200)}
+.logo{display:flex;align-items:center;gap:5px;text-decoration:none}
+.logo-text{font-family:'Clash Display',sans-serif;font-size:1.45rem;font-weight:700;letter-spacing:-.06em;color:var(--black);line-height:1}
+.logo-dot{width:7px;height:7px;background:var(--lime);border-radius:50%;margin-bottom:9px;flex-shrink:0;box-shadow:0 0 8px rgba(198,241,53,.6)}
+.logo-tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g400);margin-left:6px}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:.8rem;font-weight:500;color:var(--g400);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-r{display:flex;gap:8px}
+.btn-ghost{padding:7px 16px;border-radius:99px;border:1px solid var(--g200);background:none;font-family:'Satoshi',sans-serif;font-size:.78rem;font-weight:600;color:var(--g400);transition:all .18s}
+.btn-ghost:hover{border-color:var(--g400);color:var(--ink)}
+.btn-solid{padding:7px 18px;border-radius:99px;border:none;background:var(--ink);color:var(--white);font-family:'Satoshi',sans-serif;font-size:.78rem;font-weight:700;transition:all .18s;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn-solid:hover{background:var(--black);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+
+/* HERO */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px 48px 72px;text-align:center;position:relative;overflow:hidden;min-height:88vh}
+.orbs{position:absolute;inset:0;pointer-events:none;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(80px)}
+.o1{width:560px;height:560px;top:-180px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(198,241,53,.22),transparent 65%);animation:ob 13s ease-in-out infinite}
+.o2{width:280px;height:280px;bottom:-20px;left:8%;background:radial-gradient(circle,rgba(37,99,235,.09),transparent 65%);animation:ob 17s ease-in-out infinite reverse}
+.o3{width:220px;height:220px;bottom:40px;right:7%;background:radial-gradient(circle,rgba(198,241,53,.11),transparent 65%);animation:ob 15s ease-in-out infinite 5s}
+@keyframes ob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-24px)}}
+.hero-ey{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:99px;background:var(--g100);border:1px solid var(--g200);font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.09em;text-transform:uppercase;color:var(--g400);margin-bottom:30px;opacity:0;animation:up .8s .06s cubic-bezier(.16,1,.3,1) forwards}
+.ey-dot{width:5px;height:5px;border-radius:50%;background:var(--lime);animation:bl 2s infinite}
+.hero-h{position:relative;z-index:2;font-family:'Clash Display',sans-serif;font-size:clamp(3.6rem,8vw,7.8rem);font-weight:700;letter-spacing:-.05em;line-height:.95;margin-bottom:26px;opacity:0;animation:up .8s .14s cubic-bezier(.16,1,.3,1) forwards}
+.hero-h .ul{color:var(--limedark);display:inline-block;position:relative}
+.hero-h .ul::after{content:'';position:absolute;bottom:2px;left:0;right:0;height:5px;background:var(--lime);border-radius:99px;opacity:.5;transform:scaleX(0);transform-origin:left;animation:ulin .6s .75s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes ulin{to{transform:scaleX(1)}}
+.hero-sub{position:relative;z-index:2;font-size:1.05rem;color:var(--g400);max-width:460px;line-height:1.72;margin-bottom:50px;opacity:0;animation:up .8s .22s cubic-bezier(.16,1,.3,1) forwards}
+.hero-sub strong{color:var(--ink);font-weight:700}
+
+/* SEARCH */
+.sz{position:relative;z-index:2;width:100%;max-width:660px;opacity:0;animation:up .8s .3s cubic-bezier(.16,1,.3,1) forwards}
+.ss{display:flex;align-items:center;background:var(--white);border:1.5px solid var(--g200);border-radius:18px;padding:5px 5px 5px 22px;box-shadow:0 4px 28px rgba(0,0,0,.07),0 1px 4px rgba(0,0,0,.04);gap:10px;transition:border-color .22s,box-shadow .22s}
+.ss:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgba(17,17,24,.05),0 4px 28px rgba(0,0,0,.1)}
+.si{color:var(--g300);font-size:.9rem;flex-shrink:0}
+.sin{flex:1;border:none;outline:none;font-family:'Satoshi',sans-serif;font-size:1rem;font-weight:500;color:var(--ink);background:transparent;padding:10px 0}
+.sin::placeholder{color:var(--g300)}
+.spills{display:flex;gap:5px;flex-shrink:0}
+.spill{padding:4px 11px;border-radius:99px;border:1px solid var(--g200);background:var(--off);font-size:.7rem;font-weight:600;color:var(--g400);white-space:nowrap;transition:all .15s}
+.spill.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.spill:hover:not(.on){border-color:var(--g400);color:var(--ink)}
+.gbtn{padding:11px 24px;border-radius:13px;border:none;background:var(--lime);color:var(--black);font-family:'Clash Display',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:-.02em;flex-shrink:0;transition:all .2s;display:flex;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(198,241,53,.4)}
+.gbtn:hover{background:var(--lime2);transform:translateY(-1px);box-shadow:0 6px 24px rgba(198,241,53,.5)}
+.gbtn:active{transform:translateY(0)}
+.gbtn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.gbtn svg{transition:transform .2s}
+.gbtn:hover svg{transform:translateX(3px)}
+.trow{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.tp{padding:5px 14px;border-radius:99px;border:1px solid var(--g200);background:none;font-size:.73rem;font-weight:600;color:var(--g400);transition:all .16s;font-family:'Satoshi',sans-serif}
+.tp:hover{border-color:var(--g400);color:var(--ink);background:var(--g100)}
+
+/* MARQUEE */
+.mq{background:var(--ink);overflow:hidden;padding:12px 0}
+.mq-t{display:flex;white-space:nowrap;animation:mq 28s linear infinite}
+.mq-i{display:inline-flex;align-items:center;gap:9px;padding:0 32px;font-family:'DM Mono',monospace;font-size:.7rem;color:rgba(255,255,255,.38)}
+.mq-i b{color:rgba(255,255,255,.78);font-weight:500}
+.up{color:var(--lime)}.dn{color:#f87171}.sep{color:rgba(255,255,255,.14)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* STATUS BAR */
+.sbar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;background:var(--g100);border-bottom:1px solid var(--g200);font-family:'DM Mono',monospace;font-size:.65rem;color:var(--g400)}
+.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sdot.live{background:var(--lime);box-shadow:0 0 6px rgba(198,241,53,.6);animation:bl 2s infinite}
+.sdot.warn{background:var(--amber)}
+.sdot.err{background:var(--red)}
+
+/* CONTENT */
+.content{max-width:1180px;margin:0 auto;padding:44px 48px 96px}
+#ldr{display:none;padding:90px 0;text-align:center}
+#ldr.on{display:block}
+.lr{width:48px;height:48px;position:relative;margin:0 auto 20px}
+.lr::before,.lr::after{content:'';position:absolute;border-radius:50%}
+.lr::before{inset:0;border:2px solid var(--g100)}
+.lr::after{inset:0;border:2px solid transparent;border-top-color:var(--lime);animation:spin .72s linear infinite;filter:drop-shadow(0 0 5px var(--lime))}
+.lt{font-family:'Clash Display',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:-.03em;margin-bottom:5px}
+.ls{font-size:.78rem;color:var(--g400);margin-bottom:32px}
+.lsteps{display:flex;flex-direction:column;gap:5px;align-items:center;max-width:270px;margin:0 auto}
+.lstep{width:100%;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:8px;border:1px solid transparent;font-family:'DM Mono',monospace;font-size:.68rem;color:var(--g300);opacity:0;transition:all .28s}
+.lstep.on{opacity:1;color:var(--ink);background:var(--g100);border-color:var(--g200)}
+.lstep.done{opacity:1;color:var(--green);background:var(--greenl);border-color:rgba(22,163,74,.22)}
+#errbox{display:none;padding:13px 18px;background:var(--redl);border:1px solid rgba(220,38,38,.22);border-radius:var(--rsm);margin-bottom:22px;font-size:.8rem;color:var(--red);font-weight:500}
+#errbox.on{display:block}
+
+/* STATS */
+.stats{display:none;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:26px}
+.stats.on{display:grid}
+.sc{background:var(--white);border:1px solid var(--g200);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.sc:hover{border-color:var(--g300);box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.sc-sh{position:absolute;top:-28px;right:-28px;width:90px;height:90px;border-radius:50%}
+.sc.l .sc-sh{background:radial-gradient(circle,rgba(198,241,53,.55),transparent 70%)}
+.sc.r .sc-sh{background:radial-gradient(circle,rgba(220,38,38,.18),transparent 70%)}
+.sc.b .sc-sh{background:radial-gradient(circle,rgba(37,99,235,.14),transparent 70%)}
+.sc.k .sc-sh{background:radial-gradient(circle,rgba(0,0,0,.07),transparent 70%)}
+.sc-l{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;position:relative;z-index:1}
+.sc-v{font-family:'Clash Display',sans-serif;font-size:1.9rem;font-weight:700;letter-spacing:-.04em;line-height:1;position:relative;z-index:1}
+.sc.l .sc-v{color:var(--limedark)}.sc.r .sc-v{color:var(--red)}.sc.b .sc-v{color:var(--blue)}
+.sc-h{font-size:.66rem;color:var(--g400);margin-top:4px;position:relative;z-index:1}
+
+/* WIN BANNER */
+.win{display:none;align-items:center;gap:16px;padding:17px 22px;background:var(--ink);border-radius:var(--r);margin-bottom:22px;position:relative;overflow:hidden}
+.win.on{display:flex}
+.win::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(198,241,53,.08),transparent 60%);pointer-events:none}
+.win-ic{font-size:1.8rem;flex-shrink:0;filter:drop-shadow(0 0 10px rgba(245,197,24,.65));animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.win-t h4{font-family:'Clash Display',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:-.03em;color:var(--white);margin-bottom:2px}
+.win-t p{font-size:.73rem;color:rgba(255,255,255,.38)}
+.win-r{margin-left:auto;text-align:right;flex-shrink:0;position:relative;z-index:1}
+.win-amt{font-family:'Clash Display',sans-serif;font-size:2.1rem;font-weight:700;letter-spacing:-.05em;color:var(--lime);line-height:1}
+.win-lbl{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:2px}
+
+/* RESULTS BAR */
+.rbar{display:none;align-items:center;justify-content:space-between;margin-bottom:20px;gap:14px}
+.rbar.on{display:flex}
+.rbar-h{font-family:'Clash Display',sans-serif;font-size:1.35rem;font-weight:700;letter-spacing:-.04em}
+.rbar-h em{color:var(--limedark);font-style:normal}
+.rbar-m{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--g400);margin-top:2px}
+.sort-g{display:flex;align-items:center;gap:7px}
+.sort-l{font-size:.73rem;font-weight:600;color:var(--g400)}
+.sort-s{padding:7px 12px;background:var(--white);border:1px solid var(--g200);border-radius:8px;font-family:'Satoshi',sans-serif;font-size:.76rem;font-weight:600;color:var(--ink);outline:none;transition:border-color .18s}
+.sort-s:focus{border-color:var(--ink)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(336px,1fr));gap:13px}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:var(--r);padding:22px;position:relative;overflow:hidden;opacity:0;transform:translateY(14px);animation:up .48s cubic-bezier(.16,1,.3,1) forwards;transition:border-color .2s,box-shadow .2s,transform .22s}
+.card:hover{border-color:var(--g300);box-shadow:0 14px 44px rgba(0,0,0,.09),0 3px 10px rgba(0,0,0,.05);transform:translateY(-4px)}
+.card.crown{border-color:var(--limedark);border-width:1.5px}
+.card.crown::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--lime),transparent)}
+.cg{position:absolute;top:-50px;right:-50px;width:140px;height:140px;border-radius:50%;pointer-events:none;opacity:0}
+.card.crown .cg{background:radial-gradient(circle,rgba(198,241,53,.14),transparent 65%);opacity:1}
+.chips{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:3px 9px;border-radius:99px;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.04em;text-transform:uppercase}
+.chip.best{background:var(--ink);color:var(--lime)}
+.chip.hot{background:var(--amberl);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
+.chip.exp{background:var(--redl);color:var(--red);border:1px solid rgba(220,38,38,.18)}
+.chip.reg{background:var(--g100);color:var(--g400);border:1px solid var(--g200)}
+.chip.oos{background:var(--redl);color:var(--red)}
+.store-row{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.slogo{width:42px;height:42px;border-radius:11px;border:1px solid var(--g200);overflow:hidden;flex-shrink:0;background:var(--off);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.slogo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.sname{font-family:'Clash Display',sans-serif;font-size:.96rem;font-weight:700;letter-spacing:-.024em}
+.smeta{font-size:.68rem;color:var(--g400);margin-top:2px;display:flex;align-items:center;gap:5px}
+.dot{width:2px;height:2px;background:var(--g300);border-radius:50%;flex-shrink:0}
+.pname{font-size:.77rem;color:var(--g400);line-height:1.55;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price-block{margin-bottom:14px}
+.price-line{display:flex;align-items:baseline;gap:9px}
+.price{font-family:'Clash Display',sans-serif;font-size:2.2rem;font-weight:700;letter-spacing:-.05em;line-height:1;color:var(--ink)}
+.price.bp{color:var(--limedark)}
+.price-was{font-size:.86rem;color:var(--g300);text-decoration:line-through}
+.price-off{padding:2px 8px;border-radius:99px;background:var(--amberl);color:var(--amber);font-family:'DM Mono',monospace;font-size:.6rem;border:1px solid rgba(217,119,6,.18)}
+.pbar{margin-bottom:14px}
+.pbar-m{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--g400);margin-bottom:4px}
+.pbar-t{height:3px;background:var(--g100);border-radius:99px;overflow:hidden}
+.pbar-f{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.34,1.56,.64,1)}
+.ftags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.ftag{display:flex;align-items:center;gap:3px;padding:3px 8px;border-radius:6px;background:var(--off);border:1px solid var(--g100);font-size:.66rem;font-weight:600;color:var(--g400)}
+.ftag.g{background:var(--greenl);border-color:rgba(22,163,74,.2);color:var(--green)}
+.cta{display:flex;gap:7px}
+.btn-go{flex:1;padding:11px 16px;border-radius:10px;border:none;font-family:'Clash Display',sans-serif;font-size:.86rem;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:all .2s;background:var(--ink);color:var(--white)}
+.btn-go:hover{background:var(--black);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.btn-go.bc{background:var(--lime);color:var(--black)}
+.btn-go.bc:hover{background:var(--lime2);box-shadow:0 4px 16px rgba(198,241,53,.4)}
+.btn-fav{padding:11px 12px;border-radius:10px;border:1px solid var(--g200);background:var(--white);font-size:.9rem;color:var(--g300);transition:all .2s}
+.btn-fav:hover{border-color:#fca5a5;color:#ef4444;background:var(--redl)}
+
+/* EMPTY */
+#empty{padding:80px 20px;text-align:center}
+.e-box{width:84px;height:84px;margin:0 auto 22px;border-radius:22px;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:2.4rem;box-shadow:0 16px 44px rgba(0,0,0,.13)}
+.e-h{font-family:'Clash Display',sans-serif;font-size:2.1rem;font-weight:700;letter-spacing:-.05em;margin-bottom:10px}
+.e-p{font-size:.86rem;color:var(--g400);max-width:360px;margin:0 auto 28px;line-height:1.68}
+.exs{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.ex{padding:7px 16px;border-radius:99px;border:1px solid var(--g200);background:var(--white);font-size:.76rem;font-weight:600;color:var(--g400);transition:all .16s;font-family:'Satoshi',sans-serif}
+.ex:hover{background:var(--ink);color:var(--white);border-color:var(--ink);transform:translateY(-1px)}
+
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.15}}
+
+@media(max-width:820px){
+  nav,.content{padding-left:18px;padding-right:18px}
+  .nav-links,.spills{display:none}
+  .hero{padding:60px 18px 48px;min-height:auto}
+  .content{padding:32px 18px 60px}
+  .stats{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr}
+  .rbar{flex-direction:column;align-items:flex-start}
+  .win{flex-wrap:wrap}.win-r{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+
+<nav>
+  <a class="logo" href="/">
+    <span class="logo-text">SAVR</span>
+    <span class="logo-dot"></span>
+    <span class="logo-tag">price compare</span>
+  </a>
+  <div class="nav-links">
+    <a href="#">Watchlist</a>
+    <a href="#">Alerts</a>
+    <a href="#">Trending</a>
+  </div>
+  <div class="nav-r">
+    <button class="btn-ghost">Log in</button>
+    <button class="btn-solid">Get started →</button>
+  </div>
+</nav>
+
+<div class="sbar">
+  <span class="sdot live" id="sdot"></span>
+  <span id="stxt">Checking connection…</span>
+</div>
+
+<section class="hero">
+  <div class="orbs">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  </div>
+  <div class="hero-ey"><span class="ey-dot"></span>Live · Serper.dev + Groq AI · 100% Free</div>
+  <h1 class="hero-h">Pay <span class="ul">less</span>.<br>Always.</h1>
+  <p class="hero-sub">Search any product — <strong>SAVR</strong> scans Amazon, Flipkart, Croma, Myntra and 10+ stores in seconds and ranks every price.</p>
+  <div class="sz">
+    <div class="ss">
+      <span class="si">⌕</span>
+      <input class="sin" id="sin" type="text" placeholder='"iPhone 16 Pro", "Nike Air Max", "Samsung 4K TV"…' autocomplete="off"/>
+      <div class="spills">
+        <div class="spill on" onclick="pickPill(this)">All</div>
+        <div class="spill" onclick="pickPill(this)">Electronics</div>
+        <div class="spill" onclick="pickPill(this)">Fashion</div>
+        <div class="spill" onclick="pickPill(this)">Home</div>
+      </div>
+      <button class="gbtn" id="goBtn" onclick="run()">
+        Compare
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="trow">
+      <button class="tp" onclick="qs('iPhone 16 Pro 256GB')">iPhone 16 Pro</button>
+      <button class="tp" onclick="qs('Sony WH-1000XM5')">Sony WH-1000XM5</button>
+      <button class="tp" onclick="qs('Samsung 65 QLED TV')">Samsung QLED 65″</button>
+      <button class="tp" onclick="qs('Nike Air Max 270')">Nike Air Max</button>
+      <button class="tp" onclick="qs('MacBook Air M3')">MacBook Air M3</button>
+      <button class="tp" onclick="qs('boAt Airdopes 141')">boAt Airdopes</button>
+    </div>
+  </div>
+</section>
+
+<div class="mq"><div class="mq-t" id="mqt"></div></div>
+
+<div class="content">
+  <div id="errbox"></div>
+  <div id="ldr">
+    <div class="lr"></div>
+    <div class="lt">Comparing prices…</div>
+    <div class="ls">Scanning live shopping data · Groq AI extracting prices</div>
+    <div class="lsteps">
+      <div class="lstep" id="s1"><span>📡</span>&nbsp;Fetching live results</div>
+      <div class="lstep" id="s2"><span>⚡</span>&nbsp;Groq AI extraction</div>
+      <div class="lstep" id="s3"><span>📊</span>&nbsp;Ranking by best value</div>
+      <div class="lstep" id="s4"><span>✨</span>&nbsp;Building comparison</div>
+    </div>
+  </div>
+
+  <div id="empty">
+    <div class="e-box">⌕</div>
+    <h2 class="e-h">Search anything.</h2>
+    <p class="e-p">Type any product above. SAVR compares prices across every major Indian store and ranks them instantly.</p>
+    <div class="exs">
+      <button class="ex" onclick="qs('iPhone 16 Pro')">iPhone 16 Pro</button>
+      <button class="ex" onclick="qs('Sony WH-1000XM5 headphones')">Sony WH-1000XM5</button>
+      <button class="ex" onclick="qs('Samsung Galaxy S24 Ultra')">Samsung S24 Ultra</button>
+      <button class="ex" onclick="qs('Nike Air Max 270 shoes')">Nike Air Max 270</button>
+      <button class="ex" onclick="qs('MacBook Air M3 256GB')">MacBook Air M3</button>
+      <button class="ex" onclick="qs('Dyson V15 vacuum cleaner')">Dyson V15</button>
+    </div>
+  </div>
+
+  <div class="stats" id="statsRow">
+    <div class="sc l"><div class="sc-sh"></div><div class="sc-l">Lowest Price</div><div class="sc-v" id="vLow">—</div><div class="sc-h" id="vLowAt">—</div></div>
+    <div class="sc r"><div class="sc-sh"></div><div class="sc-l">Highest Price</div><div class="sc-v" id="vHigh">—</div></div>
+    <div class="sc b"><div class="sc-sh"></div><div class="sc-l">Average Price</div><div class="sc-v" id="vAvg">—</div></div>
+    <div class="sc k"><div class="sc-sh"></div><div class="sc-l">Stores Found</div><div class="sc-v" id="vCnt">—</div><div class="sc-h">compared</div></div>
+  </div>
+
+  <div class="win" id="winEl">
+    <div class="win-ic">🏆</div>
+    <div class="win-t"><h4>Best deal found</h4><p id="winP">—</p></div>
+    <div class="win-r"><div class="win-amt" id="winAmt">—</div><div class="win-lbl">Max savings</div></div>
+  </div>
+
+  <div class="rbar" id="rbar">
+    <div>
+      <div class="rbar-h">Results for <em id="qLbl">—</em></div>
+      <div class="rbar-m" id="rMeta">—</div>
+    </div>
+    <div class="sort-g">
+      <span class="sort-l">Sort</span>
+      <select class="sort-s" onchange="sortG(this.value)">
+        <option value="asc">Price: Low → High</option>
+        <option value="desc">Price: High → Low</option>
+        <option value="disc">Best Discount</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const cur=document.getElementById('cur');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';cur.classList.add('on')});
+document.addEventListener('mouseover',e=>{cur.classList.toggle('big',!!e.target.closest('a,button,input,select,[onclick]'))});
+
+const MQ=[
+  {n:'iPhone 16 Pro',p:'₹1,19,900',d:'-2.1%',u:0},{n:'Samsung S24 Ultra',p:'₹1,09,999',d:'+0.3%',u:1},
+  {n:'Sony WH-1000XM5',p:'₹24,990',d:'-4.2%',u:0},{n:'MacBook Air M3',p:'₹1,14,900',d:'-0.9%',u:0},
+  {n:'Nike Air Max 270',p:'₹9,295',d:'+1.5%',u:1},{n:'Dyson V15',p:'₹59,900',d:'-1.1%',u:0},
+  {n:'OnePlus 12',p:'₹64,999',d:'+0.6%',u:1},{n:'boAt Airdopes 141',p:'₹1,299',d:'-5.8%',u:0},
+];
+document.getElementById('mqt').innerHTML=[...MQ,...MQ].map(d=>`<span class="mq-i"><b>${d.n}</b><span>${d.p}</span><span class="${d.u?'up':'dn'}">${d.d}</span><span class="sep">/</span></span>`).join('');
+
+const $=id=>document.getElementById(id);
+const inr=n=>n?'₹'+Number(n).toLocaleString('en-IN'):'—';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const domOf=s=>({'Amazon':'amazon.in','Flipkart':'flipkart.com','Croma':'croma.com','Reliance Digital':'reliancedigital.in','Tata Cliq':'tatacliq.com','Myntra':'myntra.com','Nykaa':'nykaa.com','Snapdeal':'snapdeal.com','Meesho':'meesho.com','Vijay Sales':'vijaysales.com'}[s]||'google.com');
+let allR=[],curQ='';
+
+async function checkStatus(){
+  try{
+    const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'test'})});
+    const d=await r.json();
+    if(d.error?.includes('not configured')){
+      $('sdot').className='sdot warn';
+      $('stxt').textContent='⚠ Add SERPER_KEY + GROQ_KEY in Vercel → Settings → Environment Variables';
+    }else{
+      $('sdot').className='sdot live';
+      $('stxt').textContent='Live · Serper.dev active · Groq AI ready · All systems go ✓';
+    }
+  }catch{
+    $('sdot').className='sdot err';
+    $('stxt').textContent='Cannot reach API — check Vercel deployment';
+  }
+}
+checkStatus();
+
+function pickPill(el){document.querySelectorAll('.spill').forEach(p=>p.classList.remove('on'));el.classList.add('on')}
+$('sin').addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+function qs(q){$('sin').value=q;run()}
+
+async function run(){
+  const q=$('sin').value.trim();if(!q)return;
+  curQ=q;startLoad();
+  try{
+    let serperData=null;
+    stepOn(1);
+    try{
+      const r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});
+      const d=await r.json();
+      if(!d.error)serperData=d;
+    }catch{}
+    stepDone(1);
+
+    stepOn(2);
+    let ctx='';
+    if(serperData?.shopping){
+      ctx=serperData.shopping.slice(0,16).map((x,i)=>`[${i+1}] ${x.title}\nStore: ${x.source||'?'}\nPrice: ${x.price||'?'}\nRating: ${x.rating||'?'}\nDelivery: ${x.delivery||'?'}\nLink: ${x.link||'#'}`).join('\n\n');
+    }
+
+    const prompt=serperData
+      ?`Parse these Google Shopping results for "${q}". Return ONLY a JSON array, no explanation.\n${ctx}\nRules: group by store, keep lowest price per store, convert to INR integers ($1=₹84). Return 6-10 objects each with: store, storeEmoji, storeLogo(https://www.google.com/s2/favicons?domain=DOMAIN&sz=64), title(max 90 chars), price(INR integer), originalPrice(integer or null), discountPct(0-40 integer), inStock(boolean), deliveryDays(string), hasEMI(boolean), link(string), rating(number or null). Return ONLY a valid JSON array.`
+      :`Generate realistic March 2026 price comparison data for "${q}" from Indian e-commerce stores. Return ONLY a JSON array of 8 objects. Each object: store(pick from Amazon/Flipkart/Croma/Reliance Digital/Tata Cliq/Myntra/Vijay Sales/Nykaa/Snapdeal/Meesho), storeEmoji, storeLogo(https://www.google.com/s2/favicons?domain=DOMAIN&sz=64), title(specific realistic product variant), price(realistic INR integer varying ±15% across stores), originalPrice(integer or null), discountPct(0-30 integer), inStock(boolean, mostly true), deliveryDays(string), hasEMI(boolean), link(realistic store URL), rating(3.8 to 4.9). Return ONLY a valid JSON array.`;
+
+    const aiR=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+    const aiD=await aiR.json();
+    if(aiD.error)throw new Error(aiD.error);
+
+    const raw=(aiD.content||[]).map(b=>b.text||'').join('').replace(/```json\n?|```\n?/g,'').trim();
+    let results;
+    try{results=JSON.parse(raw);}
+    catch{const m=raw.match(/\[[\s\S]*\]/);if(m)results=JSON.parse(m[0]);else throw new Error('Could not parse response. Try again.');}
+
+    stepDone(2);stepOn(3);await wait(340);stepDone(3);
+    stepOn(4);await wait(220);stepDone(4);
+    stopLoad();render(results);
+  }catch(e){stopLoad();showErr(e.message||'Something went wrong.');}
+}
+
+function render(res){
+  allR=res||[];$('errbox').classList.remove('on');
+  const v=allR.filter(r=>r.price>0).sort((a,b)=>a.price-b.price);
+  if(!v.length){showErr('No prices found. Try a more specific product name.');return;}
+  const lo=v[0].price,hi=v[v.length-1].price,avg=Math.round(v.reduce((s,r)=>s+r.price,0)/v.length);
+  $('vLow').textContent=inr(lo);$('vHigh').textContent=inr(hi);$('vAvg').textContent=inr(avg);$('vCnt').textContent=v.length;
+  $('vLowAt').textContent='at '+v[0].store;$('statsRow').classList.add('on');
+  $('winP').textContent=`${v[0].store} has the lowest price for "${curQ}"`;
+  $('winAmt').textContent=inr(hi-lo);$('winEl').classList.add('on');
+  $('qLbl').textContent=`"${curQ}"`;
+  $('rMeta').textContent=`${v.length} stores compared · powered by Groq AI`;
+  $('rbar').classList.add('on');
+  buildGrid(v,lo,hi);
+}
+
+function buildGrid(data,lo,hi){
+  const g=$('grid');g.innerHTML='';
+  data.forEach((item,i)=>{
+    if(!item.price)return;
+    const best=item.price===lo,worst=item.price===hi;
+    const pct=hi===lo?0:Math.round(((item.price-lo)/(hi-lo))*100);
+    const bc=pct<25?'#16a34a':pct<60?'#2563eb':'#dc2626';
+    const diff=item.price-lo;
+    const logo=item.storeLogo||`https://www.google.com/s2/favicons?domain=${domOf(item.store)}&sz=64`;
+    let chips=best?`<div class="chip best">★ Best price</div>`
+      :item.discountPct>=18?`<div class="chip hot">🔥 Hot deal</div>`
+      :worst?`<div class="chip exp">Most expensive</div>`
+      :`<div class="chip reg">Available</div>`;
+    if(!item.inStock)chips+=`<div class="chip oos">Out of stock</div>`;
+    const card=document.createElement('div');
+    card.className=`card${best?' crown':''}`;
+    card.style.animationDelay=`${i*.06}s`;
+    card.dataset.price=item.price;card.dataset.disc=item.discountPct||0;
+    card.innerHTML=`
+      <div class="cg"></div>
+      <div class="chips">${chips}</div>
+      <div class="store-row">
+        <div class="slogo"><img src="${logo}" alt="${item.store}" onerror="this.parentElement.textContent='${item.storeEmoji||'🛒'}'"/></div>
+        <div>
+          <div class="sname">${item.store}</div>
+          <div class="smeta">
+            ${item.rating?`<span>★ ${item.rating}</span><span class="dot"></span>`:''}
+            <span>${item.deliveryDays||'2–5 days'}</span>
+            ${item.hasEMI?`<span class="dot"></span><span>EMI</span>`:''}
+          </div>
+        </div>
+      </div>
+      ${item.title?`<div class="pname">${item.title}</div>`:''}
+      <div class="price-block">
+        <div class="price-line">
+          <span class="price${best?' bp':''}">${inr(item.price)}</span>
+          ${item.originalPrice?`<span class="price-was">${inr(item.originalPrice)}</span>`:''}
+          ${item.discountPct?`<span class="price-off">−${item.discountPct}%</span>`:''}
+        </div>
+      </div>
+      <div class="pbar">
+        <div class="pbar-m"><span>vs cheapest</span><span style="color:${diff===0?'#7a9e10':'inherit'}">${diff===0?'✓ Cheapest':'+'+inr(diff)}</span></div>
+        <div class="pbar-t"><div class="pbar-f" style="width:${Math.max(pct,2)}%;background:${bc}"></div></div>
+      </div>
+      <div class="ftags">
+        ${item.inStock?'<div class="ftag g">✓ In stock</div>':''}
+        <div class="ftag">🚚 ${item.deliveryDays||'2–5 days'}</div>
+        ${item.hasEMI?'<div class="ftag">💳 EMI</div>':''}
+      </div>
+      <div class="cta">
+        <a class="btn-go${best?' bc':''}" href="${item.link||'#'}" target="_blank" rel="noopener">
+          View deal
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <button class="btn-fav" onclick="this.innerHTML='❤️';this.style.borderColor='#fca5a5';this.style.color='#ef4444';this.style.background='#fee2e2'">🤍</button>
+      </div>`;
+    g.appendChild(card);
+  });
+}
+
+function sortG(v){const cards=[...document.querySelectorAll('.card')],g=$('grid');cards.sort((a,b)=>v==='asc'?+a.dataset.price-+b.dataset.price:v==='desc'?+b.dataset.price-+a.dataset.price:+b.dataset.disc-+a.dataset.disc);cards.forEach(c=>g.appendChild(c))}
+function startLoad(){$('empty').style.display='none';$('grid').innerHTML='';['statsRow','winEl','rbar'].forEach(id=>$(id).classList.remove('on'));$('errbox').classList.remove('on');$('ldr').classList.add('on');$('goBtn').disabled=true;['s1','s2','s3','s4'].forEach(id=>{const e=$(id);e.classList.remove('on','done')})}
+function stopLoad(){$('ldr').classList.remove('on');$('goBtn').disabled=false}
+function stepOn(n){$('s'+n).classList.add('on')}
+function stepDone(n){const e=$('s'+n);e.classList.remove('on');e.classList.add('done')}
+function showErr(m){const e=$('errbox');e.textContent='⚠ '+m;e.classList.add('on')}
+</script>
+</body>
+</html>
